@@ -18,16 +18,20 @@ Guidance for Claude Code (and other agents) working in this repository.
 
 ## Build
 
-Visual Studio 2022 generator, built from the **repo root** into `build\`. Output goes to `bin\Release` (or `bin\Debug`).
+Visual Studio generator, built from the **repo root** into `build\`. Output goes to `bin\Release` (or `bin\Debug`).
+
+- The generator must match the installed Visual Studio: `"Visual Studio 17 2022"` (VS 2022) or `"Visual Studio 18 2026"` (VS 2026, with `-A x64`). The VS 2026 build was verified to compile cleanly (MSVC 14.52, Windows SDK 10.0.26100, CMake 4.3).
+- If `cmake` is not on the PATH, use the one bundled with Visual Studio, e.g. `C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe`.
+- `fsqlf.dll` is a separate target: build it with `--target fsqlf` (it also goes to `bin\Release`).
 
 ```bash
 # configure (first time, or after CMake changes)
-cmake -S . -B build -G "Visual Studio 17 2022"
+cmake -S . -B build -G "Visual Studio 17 2022"   # VS 2026: -G "Visual Studio 18 2026" -A x64
 # build only the app (run from Bash; PowerShell mangles "-m:4")
 cmake --build build --config Release --target UltimateDebugviewpp -- -m:4 -v:m
 ```
 
-- **External dependencies live in `C:\Libraries`** (see `cmake/CMakeLists.dependencies.cmake`): `boost_1_80_0` (headers only), `wtl_10_0_10320` and `snappy_1_1_1_7` (with `src/` and `include/`). They are not in the repo. The WebView2 SDK is downloaded into `build\packages` by CMake.
+- **External dependencies live in `C:\Libraries`** (see `cmake/CMakeLists.dependencies.cmake`): `boost_1_80_0` (headers only), `wtl_10_0_10320` and `snappy_1_1_1_7` (with `src/` and `include/`). They are not in the repo. If missing, take them from the NuGet packages `boost 1.80.0`, `wtl 10.0.10320` and `Snappy 1.1.1.7` (nuget.org; a `.nupkg` is a zip): copy `lib\native\include\*` into `boost_1_80_0` and `wtl_10_0_10320`, and `lib\native\*` (`src\` + `include\`) into `snappy_1_1_1_7`. The WebView2 SDK is downloaded into `build\packages` by CMake.
 - **Close the viewer before building.** A running `bin\Release\UltimateDebugviewpp.exe` makes the link fail with LNK1104. The Owner often has it open, so ask them to close it; don't kill it.
 - A post-build step copies `help\` (the tracked in-app help) to `bin\<config>\help`.
 - C++20 (`cxx_std_20`), Unicode, static CRT (`/MT`), `/W4`. Boost.JSON is compiled header-only into `McpServer.cpp`.
